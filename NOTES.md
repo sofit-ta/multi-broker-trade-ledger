@@ -9,6 +9,14 @@ Added the right structure in the ledger_csv file with the needed sorting as spec
 I took one trade from Broker A and filled in the values by hand to write a test for the output.
 The test checks the column order, UTC timestamp and decimal formatting, and sorting by trade ID when timestamps match.
 
+
+## 3. parcer for A broker - 40 minutes
+I wrote the parser for Broker A: added Trade and Anomaly models separatly and parcer file.
+At first the parser couldn't find the `Date` column even though I could see it
+in the file. I printed the header with `repr()`, looked up `\ufeff`, and learned
+it was a UTF-8 BOM. Reading the file with `utf-8-sig` fixed it.
+The tests for the parcer were added, I checked that the info is being changed correctly and the wrong rows are recorded
+and are not breaking the flow.
+
 ## NEXT STEPS
-Build the parser for Broker A. It will turn each valid CSV row into a trade
-and keep the original line number and text for anomaly reporting.
+Add a broker B parcer directly near Broker A parcer, as both of them are CSV + tests
