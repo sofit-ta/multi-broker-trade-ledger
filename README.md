@@ -1,7 +1,10 @@
 # Multi-broker trade ledger
 
-Requires Python 3.11 or later. No third-party packages are needed.
+A Python CLI that merges trade exports from three brokers, converts prices and fees to USD, and calculates realized 
+profit and loss using FIFO.
 
-Place the three broker exports in `data/` and run `python3 -m ledger --input data/ --out output/`.
+It uses Python 3.11 or later and the standard library. Extract the `data.zip` in the project folder.
 
-The CLI currently writes `output/ledger.csv` with prices and fees converted to USD.
+Run `python3 -m ledger --input data/ --out output/`.
+
+The command writes `ledger.csv`, `pnl.csv`, and `anomalies.csv` to `output/`.

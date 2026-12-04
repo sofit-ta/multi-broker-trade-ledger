@@ -44,16 +44,25 @@ class LedgerRow:
         return self.trade.fee * self.fx_rate
 
 
-def _format_row(row: LedgerRow) -> dict[str, str]:
+def _ledger_order(row: LedgerRow) -> tuple[str, str]:
     trade = row.trade
     if trade.executed_at_utc.utcoffset() is None:
         raise ValueError("Ledger timestamps must include a timezone.")
     timestamp = trade.executed_at_utc.astimezone(UTC).isoformat(timespec="seconds")
+    return timestamp.removesuffix("+00:00") + "Z", f"{trade.broker}-{trade.source_row}"
 
+
+def sort_ledger_rows(rows: Iterable[LedgerRow]) -> list[LedgerRow]:
+    return sorted(rows, key=_ledger_order)
+
+
+def _format_row(row: LedgerRow) -> dict[str, str]:
+    trade = row.trade
+    timestamp, trade_id = _ledger_order(row)
     return {
-        "trade_id": f"{trade.broker}-{trade.source_row}",
+        "trade_id": trade_id,
         "broker": trade.broker,
-        "executed_at_utc": timestamp.removesuffix("+00:00") + "Z",
+        "executed_at_utc": timestamp,
         "ticker": trade.ticker,
         "side": trade.side,
         "quantity": format(trade.quantity, "f"),
@@ -70,10 +79,7 @@ def _format_row(row: LedgerRow) -> dict[str, str]:
 
 
 def write_ledger(path: Path, trades: Iterable[LedgerRow]) -> None:
-    rows = sorted(
-        (_format_row(trade) for trade in trades),
-        key=lambda row: (row["executed_at_utc"], row["trade_id"]),
-    )
+    rows = [_format_row(row) for row in sort_ledger_rows(trades)]
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=LEDGER_COLUMNS, lineterminator="\n")
         writer.writeheader()

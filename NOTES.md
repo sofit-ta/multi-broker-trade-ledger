@@ -35,5 +35,11 @@ I converted prices and fees to USD using one Frankfurter request. If a
 trade date had no rate, I used the latest earlier rate.
 I ran the CLI on the provided files and got the `ledger.csv`.
 
+## 7. FIFO and final reports - 40 minutes
+I calculated profit and loss for each ticker by matching sales with the oldest available purchases. 
+I tested partial sales and oversells. An oversell stays in the ledger and is also recorded in `anomalies.csv`.
+I ran the CLI on the provided files and checked all three reports.
+
 ## NEXT STEPS
-Calculate p&l using FIFO and write `pnl.csv` and `anomalies.csv`.
+I would add more tests, e.g. test that runs the full CLI on small examples from all three brokers and 
+checks the three output files. I would use fixed exchange rates in that test so it can run offline
