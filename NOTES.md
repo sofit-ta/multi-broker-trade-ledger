@@ -18,5 +18,11 @@ it was a UTF-8 BOM. Reading the file with `utf-8-sig` fixed it.
 The tests for the parcer were added, I checked that the info is being changed correctly and the wrong rows are recorded
 and are not breaking the flow.
 
+## 4. parcer for B broker - 15 minutes
+Added a parcer for Broker B with reusing the parts of broker A parcer.
+I added tests for the new format and checked that a row with currency `XYZ` is
+recorded as `unknown_currency`. I also checked that Broker A still gives
+the same results after sharing the code.
+
 ## NEXT STEPS
-Add a broker B parcer directly near Broker A parcer, as both of them are CSV + tests
+Write a Broker C parcer (separately from regular parcer as it is JSON, not CSV) and tests to it
