@@ -30,5 +30,10 @@ I counted the fills across all orders and kept their original text for the anoma
 I added the duplicate check for all three brokers. It keeps the first matching trade and flags copies up to 1s apart. 
 I tested exact copies and the one-second boundary. 
 
+## 6. FX converter - 20 minutes
+I converted prices and fees to USD using one Frankfurter request. If a
+trade date had no rate, I used the latest earlier rate.
+I ran the CLI on the provided files and got the `ledger.csv`.
+
 ## NEXT STEPS
-Converter for trades prices and fees to USD by FX
+Calculate p&l using FIFO and write `pnl.csv` and `anomalies.csv`.

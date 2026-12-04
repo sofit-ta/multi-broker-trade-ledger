@@ -7,11 +7,12 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from ledger.ledger_csv import LedgerRow, write_ledger
+from ledger.models import Trade
 
 
 class LedgerCsvTests(TestCase):
     def test_writes_required_columns_and_sorts_by_utc_and_string_id(self):
-        trade = LedgerRow(
+        trade = Trade(
             broker="A",
             executed_at_utc=datetime(2026, 4, 1, tzinfo=UTC),
             ticker="AAPL",
@@ -20,12 +21,9 @@ class LedgerCsvTests(TestCase):
             price=Decimal("231.29"),
             currency="USD",
             fee=Decimal("1.00"),
-            price_usd=Decimal("231.29"),
-            fee_usd=Decimal("1.00"),
-            fx_rate=Decimal("1"),
-            fx_date=date(2026, 4, 1),
             source_file="broker_a.csv",
             source_row=2,
+            raw="04/01/2026,AAPL,BUY,80,231.29,1.00",
         )
         same_second = replace(
             trade,
@@ -33,10 +31,15 @@ class LedgerCsvTests(TestCase):
             source_row=10,
         )
         later = replace(trade, executed_at_utc=datetime(2026, 4, 2, tzinfo=UTC), source_row=3)
+        rows_to_write = [
+            LedgerRow(later, Decimal("1"), date(2026, 4, 2)),
+            LedgerRow(trade, Decimal("1"), date(2026, 4, 1)),
+            LedgerRow(same_second, Decimal("1"), date(2026, 4, 1)),
+        ]
 
         with TemporaryDirectory() as directory:
             path = Path(directory) / "ledger.csv"
-            write_ledger(path, [later, trade, same_second])
+            write_ledger(path, rows_to_write)
             with path.open(encoding="utf-8", newline="") as file:
                 header, *rows = csv.reader(file)
 

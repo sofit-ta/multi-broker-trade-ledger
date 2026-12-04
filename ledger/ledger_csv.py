@@ -3,10 +3,11 @@
 import csv
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+
+from .models import Trade
 
 
 LEDGER_COLUMNS = (
@@ -30,23 +31,21 @@ LEDGER_COLUMNS = (
 
 @dataclass(frozen=True)
 class LedgerRow:
-    broker: Literal["A", "B", "C"]
-    executed_at_utc: datetime
-    ticker: str
-    side: Literal["BUY", "SELL"]
-    quantity: Decimal
-    price: Decimal
-    currency: str
-    fee: Decimal
-    price_usd: Decimal
-    fee_usd: Decimal
+    trade: Trade
     fx_rate: Decimal
     fx_date: date
-    source_file: str
-    source_row: int
+
+    @property
+    def price_usd(self) -> Decimal:
+        return self.trade.price * self.fx_rate
+
+    @property
+    def fee_usd(self) -> Decimal:
+        return self.trade.fee * self.fx_rate
 
 
-def _format_row(trade: LedgerRow) -> dict[str, str]:
+def _format_row(row: LedgerRow) -> dict[str, str]:
+    trade = row.trade
     if trade.executed_at_utc.utcoffset() is None:
         raise ValueError("Ledger timestamps must include a timezone.")
     timestamp = trade.executed_at_utc.astimezone(UTC).isoformat(timespec="seconds")
@@ -61,10 +60,10 @@ def _format_row(trade: LedgerRow) -> dict[str, str]:
         "price": format(trade.price, "f"),
         "currency": trade.currency,
         "fee": format(trade.fee, "f"),
-        "price_usd": format(trade.price_usd, ".4f"),
-        "fee_usd": format(trade.fee_usd, ".4f"),
-        "fx_rate": format(trade.fx_rate, ".6f"),
-        "fx_date": trade.fx_date.isoformat(),
+        "price_usd": format(row.price_usd, ".4f"),
+        "fee_usd": format(row.fee_usd, ".4f"),
+        "fx_rate": format(row.fx_rate, ".6f"),
+        "fx_date": row.fx_date.isoformat(),
         "source_file": trade.source_file,
         "source_row": str(trade.source_row),
     }
