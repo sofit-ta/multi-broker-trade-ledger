@@ -24,5 +24,11 @@ I added tests for the new format and checked that a row with currency `XYZ` is
 recorded as `unknown_currency`. I also checked that Broker A still gives
 the same results after sharing the code.
 
+## 5.parcer for C broker and duplication checker - 25 minutes
+I added a separate parser for Broker C because it uses JSON. Each order can have several fills. 
+I counted the fills across all orders and kept their original text for the anomalies report.
+I added the duplicate check for all three brokers. It keeps the first matching trade and flags copies up to 1s apart. 
+I tested exact copies and the one-second boundary. 
+
 ## NEXT STEPS
-Write a Broker C parcer (separately from regular parcer as it is JSON, not CSV) and tests to it
+Converter for trades prices and fees to USD by FX

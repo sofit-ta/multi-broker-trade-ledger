@@ -2,29 +2,16 @@
 
 import csv
 from datetime import UTC, datetime
-from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Literal
 
 from .models import Anomaly, Trade
+from .validation import parse_amounts
 
 
 BROKER_A_REQUIRED_COLUMNS = {"Date", "Symbol", "Side", "Quantity", "Price"}
 BROKER_B_REQUIRED_COLUMNS = {"Trade Date", "Instrument", "Direction", "Quantity", "Price", "Currency"}
 SIDES: dict[str, Literal["BUY", "SELL"]] = {"BUY": "BUY", "SELL": "SELL"}
-KNOWN_CURRENCIES = {"USD", "EUR", "PLN", "CHF", "GBP"}
-
-
-def _parse_decimal(value: str, *, decimal_comma: bool) -> Decimal | None:
-    if decimal_comma:
-        value = "".join(value.split()).replace(",", ".")
-    try:
-        number = Decimal(value)
-    except InvalidOperation:
-        return None
-    if not number.is_finite():
-        return None
-    return number
 
 
 def _parse_trade(
@@ -63,24 +50,16 @@ def _parse_trade(
     if side is None:
         return "bad_side"
 
-    quantity = _parse_decimal(fields.get("Quantity", ""), decimal_comma=is_broker_b)
-    if quantity is None:
-        return "unparseable_number"
-    if quantity <= 0:
-        return "non_positive_quantity"
-
-    price = _parse_decimal(fields.get("Price", ""), decimal_comma=is_broker_b)
-    if price is None:
-        return "unparseable_number"
-    if price <= 0:
-        return "non_positive_price"
-
-    if currency not in KNOWN_CURRENCIES:
-        return "unknown_currency"
-
-    fee = _parse_decimal(fee_text or "0", decimal_comma=is_broker_b)
-    if fee is None:
-        return "unparseable_number"
+    amounts = parse_amounts(
+        fields.get("Quantity", ""),
+        fields.get("Price", ""),
+        currency,
+        fee_text,
+        decimal_comma=is_broker_b,
+    )
+    if isinstance(amounts, str):
+        return amounts
+    quantity, price, fee = amounts
 
     return Trade(
         broker=broker,
